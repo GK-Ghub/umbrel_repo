@@ -1,0 +1,19 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: grzegorz-iptv_server_1
+      APP_PORT: 4060
+
+  server:
+    image: ghcr.io/gk-ghub/grzegorz-iptv:latest
+    restart: on-failure
+    stop_grace_period: 1m
+    ports:
+      - "4061:4060"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    environment:
+      - DATA_DIR=/data
+      - PORT=4060

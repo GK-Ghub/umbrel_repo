@@ -1,0 +1,21 @@
+manifestVersion: 1
+id: grzegorz-saveto
+name: SaveTo
+tagline: Resumable download manager with parallel streams
+icon: https://raw.githubusercontent.com/gk-ghub/grzegorz-saveto/master/grzegorz-saveto/icon.svg
+category: files
+version: "1.0.0"
+port: 4070
+description: >-
+  A standalone, resumable download manager. Downloads files with support for
+  parallel streams, pause/resume, a waiting queue, and persistent progress
+  across restarts. Can receive download requests from the IPTV Player app.
+developer: Grzegorz
+website: https://github.com/gk-ghub/grzegorz-saveto
+dependencies: []
+repo: https://github.com/gk-ghub/grzegorz-saveto
+support: https://github.com/gk-ghub/grzegorz-saveto/issues
+gallery: []
+releaseNotes: Initial release.
+submitter: gk-ghub
+submission: https://github.com/gk-ghub/grzegorz-saveto

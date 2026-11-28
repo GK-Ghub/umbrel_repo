@@ -1,0 +1,22 @@
+manifestVersion: 1
+id: grzegorz-iptv
+name: IPTV Player
+tagline: Browse and watch your IPTV playlists
+icon: https://raw.githubusercontent.com/gk-ghub/grzegorz-iptv/master/grzegorz-iptv/icon.svg
+category: media
+version: "1.0.0"
+port: 4060
+description: >-
+  A self-hosted IPTV player. Load an M3U playlist by uploading a file or
+  entering a URL, then browse movies, TV series and live channels with a
+  built-in player. Includes a local icon cache so posters/logos are served
+  from your own device, and optional SaveTo download-manager integration.
+developer: Grzegorz
+website: https://github.com/gk-ghub/grzegorz-iptv
+dependencies: []
+repo: https://github.com/gk-ghub/grzegorz-iptv
+support: https://github.com/gk-ghub/grzegorz-iptv/issues
+gallery: []
+releaseNotes: Initial release.
+submitter: gk-ghub
+submission: https://github.com/gk-ghub/grzegorz-iptv
