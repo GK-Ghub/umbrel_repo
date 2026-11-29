@@ -7,7 +7,7 @@ services:
       APP_PORT: 4070
 
   server:
-    image: ghcr.io/gk-ghub/grzegorz-saveto:1.0.4
+    image: ghcr.io/gk-ghub/grzegorz-saveto:1.0.5
     restart: on-failure
     stop_grace_period: 1m
     ports:
@@ -17,3 +17,4 @@ services:
     environment:
       - DATA_DIR=/data
       - PORT=4070
+      - TZ=Europe/Warsaw
