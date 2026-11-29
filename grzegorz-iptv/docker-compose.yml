@@ -7,7 +7,7 @@ services:
       APP_PORT: 4060
 
   server:
-    image: ghcr.io/gk-ghub/grzegorz-iptv:latest
+    image: ghcr.io/gk-ghub/grzegorz-iptv:1.0.0
     restart: on-failure
     stop_grace_period: 1m
     ports:
