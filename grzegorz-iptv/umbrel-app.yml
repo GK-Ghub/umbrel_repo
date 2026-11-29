@@ -4,7 +4,7 @@ name: IPTV Player
 tagline: Browse and watch your IPTV playlists
 icon: https://raw.githubusercontent.com/GK-Ghub/umbrel_repo/master/grzegorz-iptv/icon.svg
 category: media
-version: "1.0.2"
+version: "1.0.3"
 port: 4060
 description: >-
   A self-hosted IPTV player. Load an M3U playlist by uploading a file or
@@ -13,7 +13,8 @@ description: >-
   from your own device, and optional SaveTo download-manager integration.
 developer: Grzegorz
 website: https://github.com/gk-ghub/grzegorz-iptv
-dependencies: []
+dependencies:
+  - grzegorz-saveto
 repo: https://github.com/gk-ghub/grzegorz-iptv
 support: https://github.com/gk-ghub/grzegorz-iptv/issues
 gallery: []
