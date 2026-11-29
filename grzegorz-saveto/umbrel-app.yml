@@ -4,7 +4,7 @@ name: SaveTo
 tagline: Resumable download manager with parallel streams
 icon: https://raw.githubusercontent.com/GK-Ghub/umbrel_repo/master/grzegorz-saveto/icon.svg
 category: files
-version: "1.0.3"
+version: "1.0.4"
 port: 4070
 description: >-
   A standalone, resumable download manager. Downloads files with support for
