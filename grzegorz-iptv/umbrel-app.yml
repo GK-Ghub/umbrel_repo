@@ -2,7 +2,7 @@ manifestVersion: 1
 id: grzegorz-iptv
 name: IPTV Player
 tagline: Browse and watch your IPTV playlists
-icon: https://raw.githubusercontent.com/gk-ghub/grzegorz-iptv/master/grzegorz-iptv/icon.svg
+icon: https://raw.githubusercontent.com/GK-Ghub/umbrel_repo/master/grzegorz-iptv/icon.svg
 category: media
 version: "1.0.1"
 port: 4060

@@ -2,7 +2,7 @@ manifestVersion: 1
 id: grzegorz-saveto
 name: SaveTo
 tagline: Resumable download manager with parallel streams
-icon: https://raw.githubusercontent.com/gk-ghub/grzegorz-saveto/master/grzegorz-saveto/icon.svg
+icon: https://raw.githubusercontent.com/GK-Ghub/umbrel_repo/master/grzegorz-saveto/icon.svg
 category: files
 version: "1.0.1"
 port: 4070
