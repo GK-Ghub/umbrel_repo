@@ -17,3 +17,4 @@ services:
     environment:
       - DATA_DIR=/data
       - PORT=4060
+      - SAVETO_URL=http://grzegorz-saveto_server_1:4070
