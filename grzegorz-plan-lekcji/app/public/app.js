@@ -19,8 +19,27 @@ const TYPE_META = {
 
 const PALETTE = ['#4f8cff', '#ff6b9d', '#2ecc71', '#f5a623', '#9b59b6', '#1abc9c', '#e74c3c', '#f1c40f', '#3498db', '#e67e22'];
 
+const EXAMPLE_JSON = `{
+  "name": "Janek",
+  "color": "#4f8cff",
+  "avatar": "👦",
+  "schedule": {
+    "Poniedziałek": [
+      { "start": "08:00", "end": "08:45", "title": "Matematyka", "type": "lesson", "room": "12" },
+      { "start": "08:50", "end": "09:35", "title": "Język polski", "type": "lesson", "room": "7" },
+      { "start": "15:00", "end": "16:30", "title": "Piłka nożna", "type": "activity", "room": "boisko" }
+    ],
+    "Wtorek": [
+      { "start": "08:00", "end": "08:45", "title": "Matematyka", "type": "lesson" }
+    ]
+  }
+}`;
+
 let plans = [];
+let config = { daysOff: [] };
 let currentTab = 'today';
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
 
 // ── Utilities ───────────────────────────────────────────────────────
 
@@ -37,6 +56,11 @@ function toMin(t) { const [h, m] = String(t).split(':').map(Number); return h * 
 function fmtMin(min) { return pad(Math.floor(min / 60)) + ':' + pad(min % 60); }
 function nowMin() { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
 function todayKey() { const d = new Date(); return DAYS[(d.getDay() + 6) % 7]; }
+function todayDateKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function todayIsOff() { return config.daysOff.includes(todayDateKey()); }
 
 function colorFor(plan) { return plan.color || PALETTE[Math.abs(hash(plan.id)) % PALETTE.length]; }
 function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) { h = (h << 5) - h + s.charCodeAt(i); h |= 0; } return h; }
@@ -77,6 +101,7 @@ function timelineFor(plan, day) {
 }
 
 function statusFor(plan, day) {
+  if (todayIsOff()) return { kind: 'off' };
   const entries = plan.schedule[day] || [];
   const now = nowMin();
   if (entries.length === 0) return { kind: 'free' };
@@ -120,7 +145,8 @@ function renderChips() {
     let sub = '';
     let icon = p.avatar ? p.avatar + ' ' : '';
 
-    if (s.kind === 'free') { sub = 'dziś wolne'; }
+    if (s.kind === 'off') { sub = 'dzień wolny 🎉'; }
+    else if (s.kind === 'free') { sub = 'dziś wolne'; }
     else if (s.kind === 'before') { sub = 'szkoła od ' + s.first.start; }
     else if (s.kind === 'done') { sub = 'koniec o ' + s.last.end + ' ✓'; }
     else if (s.kind === 'active') {
@@ -148,6 +174,7 @@ function renderChips() {
 
 function renderTimelineBar() {
   const wrap = $('#tl-wrap');
+  if (todayIsOff()) { wrap.classList.add('hidden'); return; }
   const today = todayKey();
   let min = Infinity;
   let max = -Infinity;
@@ -177,6 +204,12 @@ function renderToday() {
 
   if (plans.length === 0) {
     view.innerHTML = emptyState();
+    return;
+  }
+
+  if (todayIsOff()) {
+    view.innerHTML = '<div class="card dayoff-banner"><h2>🎉 Dzień wolny</h2>' +
+      '<p class="muted">Dzisiaj oznaczono jako dzień wolny — brak zajęć dla wszystkich dzieci.</p></div>';
     return;
   }
 
@@ -350,9 +383,11 @@ function switchTab(tab) {
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
   $('#view-today').classList.toggle('hidden', tab !== 'today');
   $('#view-week').classList.toggle('hidden', tab !== 'week');
+  $('#view-calendar').classList.toggle('hidden', tab !== 'calendar');
   $('#view-manage').classList.toggle('hidden', tab !== 'manage');
   if (tab === 'today') renderToday();
   if (tab === 'week') renderWeek();
+  if (tab === 'calendar') renderCalendar();
   if (tab === 'manage') renderManage();
 }
 
@@ -489,7 +524,14 @@ function openImport() {
         '<input type="file" id="import-file" accept=".json,application/json" onchange="importFile()">' +
         '<div>📁 Upuść plik tutaj lub kliknij, aby wybrać</div>' +
       '</label>' +
-      '<textarea id="import-text" placeholder=\'{"name":"Janek","schedule":{"Monday":[{"start":"08:00","end":"08:45","title":"Matematyka","type":"lesson"}]}}\'></textarea>' +
+      '<div class="import-example">' +
+        '<div class="import-example-head"><span class="muted">Przykładowy JSON — skopiuj i dopasuj do swojego planu:</span>' +
+          '<button class="btn btn-sm" onclick="copyExample()">📋 Kopiuj</button>' +
+          '<button class="btn btn-sm" onclick="fillExample()">Wstaw do pola</button>' +
+        '</div>' +
+        '<pre>' + esc(EXAMPLE_JSON) + '</pre>' +
+      '</div>' +
+      '<textarea id="import-text" placeholder="Wklej tutaj swój plan w formacie JSON..."></textarea>' +
       '<div class="modal-actions">' +
         '<button class="btn btn-ghost" onclick="closeModal()">Anuluj</button>' +
         '<button class="btn btn-primary" onclick="doImport()">Importuj</button>' +
@@ -516,6 +558,31 @@ function readFile(f) {
   const r = new FileReader();
   r.onload = () => { $('#import-text').value = r.result; };
   r.readAsText(f);
+}
+
+function copyExample() {
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = EXAMPLE_JSON;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('Skopiowano przykład'); }
+    catch (e) { toast('Nie udało się skopiować', true); }
+    document.body.removeChild(ta);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(EXAMPLE_JSON).then(() => toast('Skopiowano przykład')).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+function fillExample() {
+  const ta = $('#import-text');
+  ta.value = EXAMPLE_JSON;
+  ta.focus();
 }
 
 async function doImport() {
@@ -560,6 +627,74 @@ async function deletePlan(id) {
   }
 }
 
+// ── Calendar (days off) ─────────────────────────────────────────────
+
+function renderCalendar() {
+  const view = $('#view-calendar');
+  const monthNames = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
+  const first = new Date(calYear, calMonth, 1);
+  const startOffset = (first.getDay() + 6) % 7;
+  const start = new Date(calYear, calMonth, 1 - startOffset);
+  const today = todayDateKey();
+
+  let cells = '';
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const dk = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const inMonth = d.getMonth() === calMonth;
+    const off = config.daysOff.includes(dk);
+    const isToday = dk === today;
+    const cls = 'cal-day' + (inMonth ? '' : ' other-month') + (off ? ' off' : '') + (isToday ? ' today' : '');
+    cells += '<div class="' + cls + '" onclick="toggleDayOff(\'' + dk + '\')">' +
+      '<span class="cal-num">' + d.getDate() + '</span>' +
+      (off ? '<span class="cal-tag">wolne</span>' : '') +
+      '</div>';
+  }
+
+  view.innerHTML =
+    '<div class="card">' +
+      '<div class="cal-head">' +
+        '<button class="btn btn-sm" onclick="changeCalMonth(-1)">‹</button>' +
+        '<div class="cal-title">' + monthNames[calMonth] + ' ' + calYear + '</div>' +
+        '<button class="btn btn-sm" onclick="changeCalMonth(1)">›</button>' +
+        '<button class="btn btn-sm btn-ghost" onclick="calGoToday()">Dziś</button>' +
+      '</div>' +
+      '<div class="cal-weekdays">' + DAYS.map((d) => '<span>' + DAY_SHORT_PL[d] + '</span>').join('') + '</div>' +
+      '<div class="cal-grid">' + cells + '</div>' +
+      '<p class="muted cal-hint">Kliknij dzień, aby oznaczyć go jako wolny (święto, dzień wolny od szkoły). Dotyczy całej rodziny.</p>' +
+    '</div>';
+}
+
+function changeCalMonth(delta) {
+  calMonth += delta;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+}
+
+function calGoToday() {
+  const d = new Date();
+  calYear = d.getFullYear();
+  calMonth = d.getMonth();
+  renderCalendar();
+}
+
+async function toggleDayOff(dateKey) {
+  const next = config.daysOff.includes(dateKey)
+    ? config.daysOff.filter((d) => d !== dateKey)
+    : config.daysOff.concat(dateKey).sort();
+  try {
+    config = await api('/api/config', { method: 'POST', body: JSON.stringify({ daysOff: next }) });
+    renderCalendar();
+    renderChips();
+    renderTimelineBar();
+    renderToday();
+    toast('Zapisano');
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
 // ── Modal helpers ───────────────────────────────────────────────────
 
 function showModal(html) {
@@ -581,8 +716,9 @@ function backdropClick(e) {
 async function loadPlans() {
   try {
     plans = await api('/api/plans');
+    config = await api('/api/config');
   } catch (e) {
-    toast('Nie udało się wczytać planów', true);
+    toast('Nie udało się wczytać danych', true);
   }
   renderAll();
 }
@@ -592,6 +728,7 @@ function renderAll() {
   renderTimelineBar();
   renderToday();
   renderWeek();
+  renderCalendar();
   renderManage();
 }
 

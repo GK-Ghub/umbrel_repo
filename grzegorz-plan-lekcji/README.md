@@ -17,6 +17,8 @@ like after-school football.
   (upload or paste), one plan or many at once. Export everything as a backup.
 - **Extra activities** — after-school football, swimming, music… as a separate
   colour-coded type.
+- **Days off / holidays** — a built-in calendar lets you mark any date as a day
+  off; the "now" bar then shows "dzień wolny" and the day is skipped.
 - All data is stored on your device under `/data` (no external services).
 
 ## JSON format
@@ -42,6 +44,16 @@ Polish or English names both work.
 ```
 
 To import several kids at once, wrap them in an array `[ {…}, {…} ]`.
+
+The in-app import dialog shows a **copyable** example of this exact format
+(with a "Kopiuj" button), so you can paste it and just replace the values.
+
+## Days off
+
+Open the **Kalendarz** tab and click any date to mark it as a day off
+(holiday, school closure, …). Days off are family-wide and stored separately
+in `/data/config.json`. When today is marked, every child's status shows
+"dzień wolny" and the daily timeline is hidden.
 
 ### Entry fields
 

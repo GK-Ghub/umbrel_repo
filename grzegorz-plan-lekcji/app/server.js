@@ -9,6 +9,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const PLANS_DIR = path.join(DATA_DIR, 'plans');
+const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
 const PORT = process.env.PORT || 4100;
 
 fs.mkdirSync(PLANS_DIR, { recursive: true });
@@ -60,6 +61,17 @@ function listPlans() {
     .map(f => readPlan(f.slice(0, -5)))
     .filter(Boolean)
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function readConfig() {
+  try {
+    if (fs.existsSync(CONFIG_FILE)) return JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
+  } catch (e) {}
+  return { daysOff: [] };
+}
+
+function writeConfig(config) {
+  fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2));
 }
 
 // ── Normalization (lenient import) ────────────────────────────────────────────
@@ -313,6 +325,36 @@ app.post('/api/plans/import', (req, res) => {
 app.delete('/api/plans/:id', (req, res) => {
   deletePlan(slugify(req.params.id));
   res.json({ ok: true });
+});
+
+// ── Global config (days off) ──────────────────────────────────────────────────
+
+function normalizeDate(value) {
+  const s = String(value || '').trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+}
+
+app.get('/api/config', (req, res) => res.json(readConfig()));
+
+app.post('/api/config', (req, res) => {
+  try {
+    const body = req.body || {};
+    const config = readConfig();
+    if (Array.isArray(body.daysOff)) {
+      const seen = new Set();
+      const daysOff = [];
+      body.daysOff.forEach((d) => {
+        const date = typeof d === 'string' ? normalizeDate(d) : normalizeDate(d && d.date);
+        if (date && !seen.has(date)) { seen.add(date); daysOff.push(date); }
+      });
+      daysOff.sort();
+      config.daysOff = daysOff;
+    }
+    writeConfig(config);
+    res.json(config);
+  } catch (e) {
+    res.status(400).json({ error: e.message });
+  }
 });
 
 app.listen(PORT, () => {

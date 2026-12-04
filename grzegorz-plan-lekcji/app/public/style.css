@@ -433,6 +433,75 @@ textarea {
 }
 .toast.error { border-color: rgba(233, 69, 96, 0.6); color: #ff8ba0; }
 
+/* ── Calendar ─────────────────────────────────────────────────────── */
+
+.cal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.cal-title { font-weight: 700; font-size: 16px; text-align: center; flex: 1; }
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.cal-day {
+  min-height: 64px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 6px 7px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  transition: border-color 0.12s, background 0.12s;
+}
+.cal-day:hover { border-color: var(--accent); }
+.cal-day.other-month { opacity: 0.35; }
+.cal-day.today { outline: 2px solid var(--accent); outline-offset: -1px; }
+.cal-day.off { background: rgba(233, 69, 96, 0.16); border-color: rgba(233, 69, 96, 0.55); }
+.cal-num { font-weight: 600; font-size: 14px; }
+.cal-tag {
+  color: #ff8ba0;
+  background: rgba(233, 69, 96, 0.25);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+.cal-hint { margin: 14px 0 0; font-size: 12.5px; }
+.dayoff-banner { text-align: center; padding: 40px 20px; }
+.dayoff-banner h2 { margin: 0 0 8px; }
+
+/* ── Import example ────────────────────────────────────────────────── */
+
+.import-example { margin-bottom: 12px; }
+.import-example-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.import-example pre {
+  margin: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  max-height: 220px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre;
+  user-select: all;
+}
+
 /* ── Responsive ───────────────────────────────────────────────────── */
 
 @media (max-width: 700px) {
