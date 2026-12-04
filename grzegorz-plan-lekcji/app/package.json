@@ -1,0 +1,12 @@
+{
+  "name": "grzegorz-plan-lekcji",
+  "version": "1.0.0",
+  "description": "Self-hosted school timetable (plan lekcji) for Umbrel OS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

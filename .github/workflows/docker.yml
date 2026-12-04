@@ -64,3 +64,20 @@ jobs:
           tags: |
             ghcr.io/${{ env.OWNER_LC }}/packtree-2:latest
             ghcr.io/${{ env.OWNER_LC }}/packtree-2:${{ github.sha }}
+
+      - name: Read Plan Lekcji version
+        id: plan_version
+        run: |
+          VER=$(grep -m1 '^version:' grzegorz-plan-lekcji/umbrel-app.yml | sed -E 's/^version:[[:space:]]*"?([^"]*)"?[[:space:]]*$/\1/')
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push Plan Lekcji
+        if: hashFiles('grzegorz-plan-lekcji/app/Dockerfile') != ''
+        uses: docker/build-push-action@v5
+        with:
+          context: ./grzegorz-plan-lekcji/app
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ env.OWNER_LC }}/grzegorz-plan-lekcji:latest
+            ghcr.io/${{ env.OWNER_LC }}/grzegorz-plan-lekcji:${{ steps.plan_version.outputs.version }}

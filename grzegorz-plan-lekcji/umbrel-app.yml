@@ -1,0 +1,33 @@
+manifestVersion: 1
+id: grzegorz-plan-lekcji
+name: Plan Lekcji
+tagline: Family school timetable — who has which lesson right now
+icon: https://raw.githubusercontent.com/GK-Ghub/umbrel_repo/master/grzegorz-plan-lekcji/icon.svg
+category: automation
+version: "1.0.0"
+port: 4100
+description: >-
+  A self-hosted school timetable for the whole family. Add a plan for each
+  child (by importing a simple JSON file or building it in the editor) and
+  get a live "now" bar across the top showing the current time, which lesson
+  is happening right now for each child, how much time is left, and when the
+  breaks are.
+
+  Features:
+  - Live clock + per-child status (current lesson, break, finished)
+  - Today view with a timeline that highlights the current lesson
+  - Weekly grid so you can see the whole week at a glance
+  - Auto-detected breaks between lessons
+  - Extra activities (after-school football, swimming, music...) as a separate type
+  - "Who finishes when" summary, sorted by end time
+  - Import one or many plans from a single JSON file, export everything as backup
+  - Generic format — no external services, all data stays on your device
+developer: Grzegorz
+website: https://github.com/GK-Ghub/umbrel_repo
+dependencies: []
+repo: https://github.com/GK-Ghub/umbrel_repo
+support: https://github.com/GK-Ghub/umbrel_repo/issues
+gallery: []
+releaseNotes: Initial release.
+submitter: gk-ghub
+submission: https://github.com/GK-Ghub/umbrel_repo
