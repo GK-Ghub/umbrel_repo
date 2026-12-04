@@ -198,105 +198,156 @@ function renderTimelineBar() {
 
 // ── Rendering: today ────────────────────────────────────────────────
 
-function renderToday() {
-  const view = $('#view-today');
-  const today = todayKey();
+let selectedTodayKid = null;
 
-  if (plans.length === 0) {
-    view.innerHTML = emptyState();
-    return;
-  }
-
-  if (todayIsOff()) {
-    view.innerHTML = '<div class="card dayoff-banner"><h2>🎉 Dzień wolny</h2>' +
-      '<p class="muted">Dzisiaj oznaczono jako dzień wolny — brak zajęć dla wszystkich dzieci.</p></div>';
-    return;
-  }
-
-  const finishers = plans
-    .map((p) => {
-      const entries = p.schedule[today] || [];
-      return { plan: p, end: entries.length ? toMin(entries[entries.length - 1].end) : null };
-    })
-    .filter((f) => f.end !== null)
-    .sort((a, b) => a.end - b.end);
-
-  const now = nowMin();
-  const summaryItems = finishers.map((f) => {
-    const diff = f.end - now;
-    let note;
-    if (diff <= 0) note = '<span class="finish-in">zakończone ✓</span>';
-    else if (diff < 60) note = '<span class="finish-in">za ' + diff + ' min</span>';
-    else note = '<span class="finish-in">za ' + Math.floor(diff / 60) + ' h ' + (diff % 60) + ' min</span>';
-    return '<div class="summary-item' + (diff <= 0 ? ' done' : '') + '">' +
-      '<span class="dot" style="background:' + esc(colorFor(f.plan)) + '"></span>' +
-      '<span>' + esc(f.plan.name) + '</span>' +
-      '<span class="finish-time">' + fmtMin(f.end) + '</span>' + note +
-      '</div>';
-  }).join('');
-
-  const summary =
-    '<div class="summary card"><h2>🏁 Kto kończy o której</h2>' +
-    '<div class="summary-list">' + summaryItems + '</div></div>';
-
-  const cards = plans.map((p) => kidCard(p, today)).join('');
-  view.innerHTML = summary + '<div class="grid">' + cards + '</div>';
+function selectTodayKid(id) {
+  selectedTodayKid = id;
+  renderToday();
 }
 
-function kidCard(plan, day) {
-  const blocks = timelineFor(plan, day);
-  const now = nowMin();
-  const finish = blocks.length ? blocks[blocks.length - 1].end : null;
+function renderToday() {
+  const view = $('#view-today');
+  if (plans.length === 0) { view.innerHTML = emptyState(); return; }
 
-  let body;
-  if (blocks.length === 0) {
-    body = '<div class="kid-free">Dziś wolne — brak zajęć</div>';
+  if (!selectedTodayKid || !plans.some((p) => p.id === selectedTodayKid)) {
+    selectedTodayKid = plans[0].id;
+  }
+  const kid = plans.find((p) => p.id === selectedTodayKid);
+  const day = todayKey();
+
+  const pills = '<div class="kid-switcher">' + plans.map((p) =>
+    '<button class="kid-pill' + (p.id === kid.id ? ' active' : '') + '" onclick="selectTodayKid(\'' + esc(p.id) + '\')">' +
+      esc(p.avatar || '') + ' ' + esc(p.name) +
+    '</button>'
+  ).join('') + '</div>';
+
+  let content;
+  if (todayIsOff()) {
+    content = '<div class="card dayoff-banner"><h2>🎉 Dzień wolny</h2>' +
+      '<p class="muted">Dzisiaj oznaczono jako dzień wolny — brak zajęć dla wszystkich dzieci.</p></div>';
+  } else if ((kid.schedule[day] || []).length === 0) {
+    content = '<div class="card dayoff-banner"><h2>😴 Dziś wolne</h2>' +
+      '<p class="muted">Brak zajęć dla ' + esc(kid.name) + '.</p></div>';
   } else {
-    body = blocks.map((b) => {
-      const isCurrent = toMin(b.start) <= now && now < toMin(b.end);
-      const isPast = toMin(b.end) <= now;
-      const meta = TYPE_META[b.type] || TYPE_META.other;
-
-      if (b.auto) {
-        const dur = b.gap || (toMin(b.end) - toMin(b.start));
-        const h = Math.max(22, Math.min(110, Math.round(dur * 2)));
-        return '<div class="tl-block auto-break' + (isCurrent ? ' current' : '') + '" style="height:' + h + 'px">' +
-          '<span class="tl-break-label">☕ Przerwa · ' + dur + ' min' + (isCurrent ? ' · TERAZ' : '') + '</span>' +
-          '</div>';
-      }
-
-      let cls = 'tl-block ' + b.type;
-      if (isCurrent) cls += ' current';
-      if (isPast && !isCurrent) cls += ' past';
-
-      let progress = '';
-      if (isCurrent && !b.auto) {
-        const total = toMin(b.end) - toMin(b.start);
-        const done = now - toMin(b.start);
-        progress = '<div class="tl-progress"><div class="tl-progress-fill" style="width:' +
-          Math.round((done / total) * 100) + '%"></div></div>';
-      }
-
-      const badge = b.auto ? '' : '<span class="badge badge-' + b.type + '">' + meta.icon + ' ' + meta.label + '</span>';
-      const nowTag = isCurrent ? '<span class="tag-now">TERAZ</span>' : '';
-      const room = b.room ? '<span class="tl-room">📍 ' + esc(b.room) + '</span>' : '';
-      const teacher = b.teacher ? '<span class="tl-room">👤 ' + esc(b.teacher) + '</span>' : '';
-
-      return '<div class="' + cls + '">' +
-        '<div class="tl-title-row"><span class="tl-title">' + esc(b.title) + '</span>' + badge + nowTag + '</div>' +
-        '<div class="tl-sub"><span class="tl-time">' + esc(b.start) + ' – ' + esc(b.end) + '</span>' + room + teacher + '</div>' +
-        progress +
-        '</div>';
-    }).join('');
+    content = nowHero(kid) + '<div class="card kid-body">' + renderBlocks(timelineFor(kid, day)) + '</div>';
   }
 
-  return '<div class="card kid-card">' +
-    '<div class="kid-head">' +
-      '<span class="kid-avatar">' + esc(plan.avatar || '👧') + '</span>' +
-      '<span class="kid-name">' + esc(plan.name) + '</span>' +
-      (finish ? '<span class="kid-finish">koniec <b>' + esc(finish) + '</b></span>' : '') +
+  view.innerHTML = pills + content + (todayIsOff() ? '' : finishStrip());
+}
+
+function nowHero(kid) {
+  const day = todayKey();
+  const now = nowMin();
+  const s = statusFor(kid, day);
+
+  let icon = '📘';
+  let statusText = '';
+  let timeText = '';
+  let progress = '';
+
+  if (s.kind === 'before') {
+    icon = '⏰'; statusText = 'Szkoła jeszcze się nie zaczęła'; timeText = 'pierwsze zajęcia o ' + s.first.start;
+  } else if (s.kind === 'done') {
+    icon = '✅'; statusText = 'Koniec zajęć'; timeText = 'zakończone o ' + s.last.end;
+  } else if (s.kind === 'active') {
+    const c = s.current;
+    const left = toMin(c.end) - now;
+    if (c.type === 'break') {
+      icon = '☕'; statusText = c.auto ? 'Przerwa' : c.title; timeText = 'do ' + c.end + ' · zostało ' + left + ' min';
+    } else {
+      icon = (TYPE_META[c.type] || {}).icon || '📘';
+      statusText = c.title;
+      timeText = c.start + ' – ' + c.end + ' · zostało ' + left + ' min';
+      const total = toMin(c.end) - toMin(c.start);
+      const done = now - toMin(c.start);
+      progress = '<div class="hero-progress"><div class="hero-progress-fill" style="width:' +
+        Math.round((done / total) * 100) + '%"></div></div>';
+    }
+  } else if (s.kind === 'break') {
+    icon = '☕'; statusText = 'Przerwa'; timeText = s.next ? 'do ' + s.next.start : '';
+  } else {
+    icon = '😴'; statusText = 'Dziś wolne'; timeText = 'brak zajęć w planie';
+  }
+
+  return '<div class="today-hero card">' +
+    '<div class="hero-avatar">' + esc(kid.avatar || '👧') + '</div>' +
+    '<div class="hero-main">' +
+      '<div class="hero-name">' + esc(kid.name) + '</div>' +
+      '<div class="hero-now">' + icon + ' ' + esc(statusText) + '</div>' +
+      '<div class="hero-time">' + esc(timeText) + '</div>' +
+      progress +
     '</div>' +
-    '<div class="kid-body">' + body + '</div>' +
+    '</div>';
+}
+
+function renderBlocks(blocks) {
+  const now = nowMin();
+  return blocks.map((b) => {
+    const isCurrent = toMin(b.start) <= now && now < toMin(b.end);
+    const isPast = toMin(b.end) <= now;
+    const meta = TYPE_META[b.type] || TYPE_META.other;
+
+    if (b.auto) {
+      const dur = b.gap || (toMin(b.end) - toMin(b.start));
+      const h = Math.max(22, Math.min(110, Math.round(dur * 2)));
+      return '<div class="tl-block auto-break' + (isCurrent ? ' current' : '') + '" style="height:' + h + 'px">' +
+        '<span class="tl-break-label">☕ Przerwa · ' + dur + ' min' + (isCurrent ? ' · TERAZ' : '') + '</span>' +
+        '</div>';
+    }
+
+    let cls = 'tl-block ' + b.type;
+    if (isCurrent) cls += ' current';
+    if (isPast && !isCurrent) cls += ' past';
+
+    let progress = '';
+    if (isCurrent) {
+      const total = toMin(b.end) - toMin(b.start);
+      const done = now - toMin(b.start);
+      progress = '<div class="tl-progress"><div class="tl-progress-fill" style="width:' +
+        Math.round((done / total) * 100) + '%"></div></div>';
+    }
+
+    const badge = '<span class="badge badge-' + b.type + '">' + meta.icon + ' ' + meta.label + '</span>';
+    const nowTag = isCurrent ? '<span class="tag-now">TERAZ</span>' : '';
+    const room = b.room ? '<span class="tl-room">📍 ' + esc(b.room) + '</span>' : '';
+    const teacher = b.teacher ? '<span class="tl-room">👤 ' + esc(b.teacher) + '</span>' : '';
+
+    return '<div class="' + cls + '">' +
+      '<div class="tl-title-row"><span class="tl-title">' + esc(b.title) + '</span>' + badge + nowTag + '</div>' +
+      '<div class="tl-sub"><span class="tl-time">' + esc(b.start) + ' – ' + esc(b.end) + '</span>' + room + teacher + '</div>' +
+      progress +
+      '</div>';
+  }).join('');
+}
+
+function finishStrip() {
+  const day = todayKey();
+  const now = nowMin();
+  const rows = plans
+    .map((p) => {
+      const entries = p.schedule[day] || [];
+      return { plan: p, end: entries.length ? toMin(entries[entries.length - 1].end) : null };
+    })
+    .filter((r) => r.end !== null)
+    .sort((a, b) => a.end - b.end);
+
+  const items = rows.map((r) => {
+    const diff = r.end - now;
+    let note;
+    if (diff <= 0) note = '✓';
+    else if (diff < 60) note = 'za ' + diff + ' min';
+    else note = 'za ' + Math.floor(diff / 60) + ' h ' + (diff % 60) + ' min';
+    return '<button class="finish-chip' + (r.plan.id === selectedTodayKid ? ' active' : '') + '" onclick="selectTodayKid(\'' + esc(r.plan.id) + '\')">' +
+      '<span class="dot" style="background:' + esc(colorFor(r.plan)) + '"></span>' +
+      '<span>' + esc(r.plan.name) + '</span>' +
+      '<b>' + fmtMin(r.end) + '</b>' +
+      '<span class="finish-note">' + note + '</span>' +
+      '</button>';
+  }).join('');
+
+  return '<div class="finish-strip">' +
+    '<div class="finish-title muted">🏁 Kto kończy o której</div>' +
+    '<div class="finish-chips">' + items + '</div>' +
     '</div>';
 }
 

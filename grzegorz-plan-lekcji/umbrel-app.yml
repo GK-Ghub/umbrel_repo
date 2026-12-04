@@ -4,7 +4,7 @@ name: Plan Lekcji
 tagline: Family school timetable — who has which lesson right now
 icon: https://raw.githubusercontent.com/GK-Ghub/umbrel_repo/master/grzegorz-plan-lekcji/icon.svg
 category: automation
-version: "1.0.2"
+version: "1.0.3"
 port: 4100
 description: >-
   A self-hosted school timetable for the whole family. Add a plan for each
@@ -28,6 +28,6 @@ dependencies: []
 repo: https://github.com/GK-Ghub/umbrel_repo
 support: https://github.com/GK-Ghub/umbrel_repo/issues
 gallery: []
-releaseNotes: Redesigned the weekly view as a time grid and made break boxes scale with break length.
+releaseNotes: Rebuilt the Today view as a single-child layout with a kid switcher, plus a hero "now" card and a finish-time strip.
 submitter: gk-ghub
 submission: https://github.com/GK-Ghub/umbrel_repo
