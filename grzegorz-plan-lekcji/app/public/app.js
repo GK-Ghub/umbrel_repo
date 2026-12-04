@@ -209,6 +209,16 @@ function renderToday() {
   const view = $('#view-today');
   if (plans.length === 0) { view.innerHTML = emptyState(); return; }
 
+  if (todayIsOff()) {
+    view.innerHTML = '<div class="card dayoff-banner"><h2>🎉 Dzień wolny</h2>' +
+      '<p class="muted">Dzisiaj oznaczono jako dzień wolny — brak zajęć dla wszystkich dzieci.</p></div>';
+    return;
+  }
+
+  view.innerHTML = renderTodayMobile() + renderTodayDesktop();
+}
+
+function renderTodayMobile() {
   if (!selectedTodayKid || !plans.some((p) => p.id === selectedTodayKid)) {
     selectedTodayKid = plans[0].id;
   }
@@ -222,17 +232,65 @@ function renderToday() {
   ).join('') + '</div>';
 
   let content;
-  if (todayIsOff()) {
-    content = '<div class="card dayoff-banner"><h2>🎉 Dzień wolny</h2>' +
-      '<p class="muted">Dzisiaj oznaczono jako dzień wolny — brak zajęć dla wszystkich dzieci.</p></div>';
-  } else if ((kid.schedule[day] || []).length === 0) {
+  if ((kid.schedule[day] || []).length === 0) {
     content = '<div class="card dayoff-banner"><h2>😴 Dziś wolne</h2>' +
       '<p class="muted">Brak zajęć dla ' + esc(kid.name) + '.</p></div>';
   } else {
     content = nowHero(kid) + '<div class="card kid-body">' + renderBlocks(timelineFor(kid, day)) + '</div>';
   }
 
-  view.innerHTML = pills + content + (todayIsOff() ? '' : finishStrip());
+  return '<div class="mobile-only">' + pills + content + finishStrip() + '</div>';
+}
+
+function renderTodayDesktop() {
+  const day = todayKey();
+  const summary = desktopSummary(day);
+  const cards = plans.map((p) => kidCard(p, day)).join('');
+  return '<div class="desktop-only">' + summary + '<div class="grid">' + cards + '</div></div>';
+}
+
+function desktopSummary(day) {
+  const now = nowMin();
+  const finishers = plans
+    .map((p) => {
+      const entries = p.schedule[day] || [];
+      return { plan: p, end: entries.length ? toMin(entries[entries.length - 1].end) : null };
+    })
+    .filter((f) => f.end !== null)
+    .sort((a, b) => a.end - b.end);
+
+  const items = finishers.map((f) => {
+    const diff = f.end - now;
+    let note;
+    if (diff <= 0) note = '<span class="finish-in">zakończone ✓</span>';
+    else if (diff < 60) note = '<span class="finish-in">za ' + diff + ' min</span>';
+    else note = '<span class="finish-in">za ' + Math.floor(diff / 60) + ' h ' + (diff % 60) + ' min</span>';
+    return '<div class="summary-item' + (diff <= 0 ? ' done' : '') + '">' +
+      '<span class="dot" style="background:' + esc(colorFor(f.plan)) + '"></span>' +
+      '<span>' + esc(f.plan.name) + '</span>' +
+      '<span class="finish-time">' + fmtMin(f.end) + '</span>' + note +
+      '</div>';
+  }).join('');
+
+  return '<div class="summary card"><h2>🏁 Kto kończy o której</h2>' +
+    '<div class="summary-list">' + items + '</div></div>';
+}
+
+function kidCard(plan, day) {
+  const blocks = timelineFor(plan, day);
+  const finish = blocks.length ? blocks[blocks.length - 1].end : null;
+  const body = blocks.length
+    ? '<div class="kid-body">' + renderBlocks(blocks) + '</div>'
+    : '<div class="kid-body"><div class="kid-free">Dziś wolne — brak zajęć</div></div>';
+
+  return '<div class="card kid-card">' +
+    '<div class="kid-head">' +
+      '<span class="kid-avatar">' + esc(plan.avatar || '👧') + '</span>' +
+      '<span class="kid-name">' + esc(plan.name) + '</span>' +
+      (finish ? '<span class="kid-finish">koniec <b>' + esc(finish) + '</b></span>' : '') +
+    '</div>' +
+    body +
+    '</div>';
 }
 
 function nowHero(kid) {

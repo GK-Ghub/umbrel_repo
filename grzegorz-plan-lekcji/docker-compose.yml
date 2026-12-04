@@ -7,7 +7,7 @@ services:
       APP_PORT: 4100
 
   server:
-    image: ghcr.io/gk-ghub/grzegorz-plan-lekcji:1.0.3
+    image: ghcr.io/gk-ghub/grzegorz-plan-lekcji:1.0.4
     restart: on-failure
     stop_grace_period: 1m
     ports:

@@ -579,10 +579,47 @@ textarea {
   user-select: all;
 }
 
+/* ── Today: desktop grid ──────────────────────────────────────────── */
+
+.summary { margin-bottom: 18px; }
+.summary h2 { margin: 0 0 12px; font-size: 16px; }
+.summary-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.summary-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13.5px;
+}
+.summary-item .finish-time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.summary-item .finish-in { color: var(--muted); font-size: 12.5px; }
+.summary-item.done .finish-in { color: var(--green); }
+
+.kid-card { padding: 0; overflow: hidden; }
+.kid-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.kid-avatar { font-size: 26px; }
+.kid-name { font-weight: 700; font-size: 16px; }
+.kid-finish { margin-left: auto; color: var(--muted); font-size: 13px; }
+.kid-finish b { color: var(--text); font-variant-numeric: tabular-nums; }
+.kid-free { color: var(--muted); text-align: center; padding: 18px 0; }
+
+.mobile-only { display: none; }
+.desktop-only { display: block; }
+
 /* ── Responsive ───────────────────────────────────────────────────── */
 
 @media (max-width: 700px) {
   .clock-wrap { margin-left: 0; text-align: left; }
   .ed-form { grid-template-columns: 1fr 1fr; }
   .ed-form input, .ed-form select { grid-column: auto; }
+  .mobile-only { display: block; }
+  .desktop-only { display: none; }
 }
