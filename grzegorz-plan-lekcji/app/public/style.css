@@ -176,10 +176,19 @@ main { padding: 22px; max-width: 1240px; margin: 0 auto; }
 .tl-block.activity { border-left-color: var(--green); }
 .tl-block.other { border-left-color: var(--muted); }
 .tl-block.auto-break {
-  border-left: 3px dashed var(--border);
+  border: 1px dashed var(--border);
   background: transparent;
   color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+.tl-block.auto-break.current {
+  border-color: var(--amber);
+  background: rgba(245, 166, 35, 0.08);
+  color: var(--text);
+}
+.tl-break-label { font-size: 12px; }
 .tl-block.past { opacity: 0.55; }
 .tl-block.current {
   background: rgba(79, 140, 255, 0.16);
@@ -221,40 +230,88 @@ main { padding: 22px; max-width: 1240px; margin: 0 auto; }
 
 /* ── Week view ────────────────────────────────────────────────────── */
 
-.week-scroll { overflow-x: auto; }
-.week { border-collapse: collapse; width: 100%; min-width: 720px; }
-.week th, .week td {
-  border: 1px solid var(--border);
-  padding: 8px;
-  vertical-align: top;
-  text-align: left;
-}
-.week th {
-  background: var(--surface);
-  color: var(--muted);
-  font-weight: 600;
-  font-size: 13px;
-  position: sticky;
-  top: 0;
-}
-.week .sticky-col { position: sticky; left: 0; background: var(--surface); z-index: 2; min-width: 140px; }
-.week .today-col { background: rgba(79, 140, 255, 0.09); }
-.week th.today-col { color: var(--accent); }
-
-.kid-cell { display: flex; align-items: center; gap: 8px; font-weight: 600; }
-
-.week-item {
-  font-size: 12px;
-  padding: 3px 6px;
-  margin: 3px 0;
-  border-left: 3px solid var(--accent);
+.week-kids { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.week-kid {
   background: var(--surface-2);
-  border-radius: 5px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.week-kid.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.week-scroll { overflow: auto; max-height: calc(100vh - 200px); }
+.week-grid { display: flex; min-width: 940px; }
+
+.week-time-col {
+  flex: 0 0 56px;
+  width: 56px;
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+.week-time-head { height: 44px; }
+.week-time-body { position: relative; }
+.week-time-label {
+  position: absolute;
+  right: 8px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.week-item.activity { border-left-color: var(--green); }
-.week-item.break { border-left-color: var(--amber); }
-.week-empty { color: var(--muted); opacity: 0.4; }
+
+.week-day-col { flex: 1; min-width: 118px; border-left: 1px solid var(--border); }
+.week-day-head {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.week-day-col.today .week-day-head { color: var(--accent); }
+.week-day-body { position: relative; }
+.week-day-col.today .week-day-body { background: rgba(79, 140, 255, 0.05); }
+
+.week-hourline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.week-block {
+  position: absolute;
+  border-radius: 6px;
+  padding: 3px 6px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.25;
+  background: rgba(79, 140, 255, 0.15);
+  border-left: 3px solid var(--accent);
+  cursor: default;
+}
+.week-block.activity { background: rgba(46, 204, 113, 0.14); border-left-color: var(--green); }
+.week-block.break { background: rgba(245, 166, 35, 0.14); border-left-color: var(--amber); }
+.week-block.other { background: rgba(151, 160, 175, 0.14); border-left-color: var(--muted); }
+.week-block .wb-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.week-block .wb-time { color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── Manage view ──────────────────────────────────────────────────── */
 

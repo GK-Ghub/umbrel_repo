@@ -257,8 +257,15 @@ function kidCard(plan, day) {
       const isPast = toMin(b.end) <= now;
       const meta = TYPE_META[b.type] || TYPE_META.other;
 
+      if (b.auto) {
+        const dur = b.gap || (toMin(b.end) - toMin(b.start));
+        const h = Math.max(22, Math.min(110, Math.round(dur * 2)));
+        return '<div class="tl-block auto-break' + (isCurrent ? ' current' : '') + '" style="height:' + h + 'px">' +
+          '<span class="tl-break-label">☕ Przerwa · ' + dur + ' min' + (isCurrent ? ' · TERAZ' : '') + '</span>' +
+          '</div>';
+      }
+
       let cls = 'tl-block ' + b.type;
-      if (b.auto) cls += ' auto-break';
       if (isCurrent) cls += ' current';
       if (isPast && !isCurrent) cls += ' past';
 
@@ -295,37 +302,99 @@ function kidCard(plan, day) {
 
 // ── Rendering: week ─────────────────────────────────────────────────
 
+let selectedWeekKid = null;
+
+function selectWeekKid(id) {
+  selectedWeekKid = id;
+  renderWeek();
+}
+
 function renderWeek() {
   const view = $('#view-week');
   if (plans.length === 0) { view.innerHTML = emptyState(); return; }
 
+  if (!selectedWeekKid || !plans.some((p) => p.id === selectedWeekKid)) {
+    selectedWeekKid = plans[0].id;
+  }
+  const kid = plans.find((p) => p.id === selectedWeekKid);
+
+  const kidChips = plans.map((p) =>
+    '<button class="week-kid' + (p.id === kid.id ? ' active' : '') + '" onclick="selectWeekKid(\'' + esc(p.id) + '\')">' +
+      esc(p.avatar || '') + ' ' + esc(p.name) +
+    '</button>'
+  ).join('');
+
+  const PXM = 1; // 1px per minute
+  let min = Infinity;
+  let max = -Infinity;
+  DAYS.forEach((d) => (kid.schedule[d] || []).forEach((e) => {
+    min = Math.min(min, toMin(e.start));
+    max = Math.max(max, toMin(e.end));
+  }));
+  if (!isFinite(min)) { min = 7 * 60; max = 18 * 60; }
+  const start = Math.max(6 * 60, Math.floor(min / 30) * 30);
+  const end = Math.min(22 * 60, Math.ceil(max / 30) * 30);
+  const height = (end - start) * PXM;
+
+  let labels = '';
+  for (let t = start; t <= end; t += 30) {
+    if (t % 60 === 0) {
+      labels += '<span class="week-time-label" style="top:' + ((t - start) * PXM) + 'px">' + fmtMin(t) + '</span>';
+    }
+  }
+
   const today = todayKey();
-  let html = '<div class="card week-scroll"><table class="week"><thead><tr><th class="sticky-col">Dziecko</th>';
+  let cols = '';
   DAYS.forEach((d) => {
-    html += '<th class="' + (d === today ? 'today-col' : '') + '">' + DAY_SHORT_PL[d] + '</th>';
-  });
-  html += '</tr></thead><tbody>';
-
-  plans.forEach((p) => {
-    const col = colorFor(p);
-    html += '<tr><td class="sticky-col kid-cell">' +
-      '<span class="dot" style="background:' + esc(col) + '"></span>' + esc(p.avatar || '') + ' ' + esc(p.name) +
-      '</td>';
-    DAYS.forEach((d) => {
-      const entries = p.schedule[d] || [];
-      const cells = entries.map((e) => {
-        const meta = TYPE_META[e.type] || TYPE_META.other;
-        return '<div class="week-item ' + e.type + '" style="border-left-color:' + esc(e.color || col) + '">' +
-          '<b>' + esc(e.start) + '</b> ' + meta.icon + ' ' + esc(e.title) +
-          '</div>';
-      }).join('');
-      html += '<td class="' + (d === today ? 'today-col' : '') + '">' + (cells || '<span class="week-empty">—</span>') + '</td>';
+    const entries = (kid.schedule[d] || []).slice().sort((a, b) => a.start.localeCompare(b.start));
+    const lanes = [];
+    entries.forEach((e) => {
+      const s = toMin(e.start);
+      let lane = lanes.findIndex((l) => l <= s);
+      if (lane === -1) { lane = lanes.length; lanes.push(toMin(e.end)); }
+      else { lanes[lane] = toMin(e.end); }
+      e._lane = lane;
     });
-    html += '</tr>';
+    const laneCount = lanes.length || 1;
+    const items = entries.map((e) => {
+      const s = toMin(e.start);
+      const eMin = toMin(e.end);
+      const top = (s - start) * PXM;
+      const h = Math.max(20, (eMin - s) * PXM - 2);
+      const meta = TYPE_META[e.type] || TYPE_META.other;
+      return '<div class="week-block ' + e.type + '" style="top:' + top + 'px; height:' + h + 'px; left:' +
+        (e._lane * 100 / laneCount) + '%; width:' + (100 / laneCount) + '%">' +
+        '<div class="wb-title">' + meta.icon + ' ' + esc(e.title) + '</div>' +
+        (h >= 34 ? '<div class="wb-time">' + esc(e.start) + ' – ' + esc(e.end) + (e.room ? ' · ' + esc(e.room) : '') + '</div>' : '') +
+        '</div>';
+    }).join('');
+
+    let hourlines = '';
+    for (let t = start; t <= end; t += 30) {
+      if (t % 60 === 0) {
+        hourlines += '<div class="week-hourline" style="top:' + ((t - start) * PXM) + 'px"></div>';
+      }
+    }
+
+    cols += '<div class="week-day-col' + (d === today ? ' today' : '') + '">' +
+      '<div class="week-day-head">' + DAY_SHORT_PL[d] + '</div>' +
+      '<div class="week-day-body" style="height:' + height + 'px">' + hourlines + items + '</div>' +
+      '</div>';
   });
 
-  html += '</tbody></table></div>';
-  view.innerHTML = html;
+  view.innerHTML =
+    '<div class="card">' +
+      '<div class="week-kids">' + kidChips + '</div>' +
+      '<div class="week-scroll">' +
+        '<div class="week-grid">' +
+          '<div class="week-time-col">' +
+            '<div class="week-time-head"></div>' +
+            '<div class="week-time-body" style="height:' + height + 'px">' + labels + '</div>' +
+          '</div>' +
+          cols +
+        '</div>' +
+      '</div>' +
+    '</div>';
 }
 
 // ── Rendering: manage ───────────────────────────────────────────────
