@@ -4,7 +4,7 @@ name: SaveTo
 tagline: Resumable download manager with parallel streams
 icon: https://raw.githubusercontent.com/GK-Ghub/umbrel_repo/master/grzegorz-saveto/icon.svg
 category: files
-version: "1.0.5"
+version: "1.0.6"
 port: 4070
 description: >-
   A standalone, resumable download manager. Downloads files with support for
@@ -16,6 +16,11 @@ dependencies: []
 repo: https://github.com/gk-ghub/grzegorz-saveto
 support: https://github.com/gk-ghub/grzegorz-saveto/issues
 gallery: []
-releaseNotes: Initial release.
+releaseNotes: >-
+  Downloads are now kept in downloads/in_progress while active and moved to
+  downloads/done with the correct file extension on completion. Progress and
+  total size are persisted during downloads so they survive a restart, and
+  interrupted downloads resume automatically. Existing files are migrated on
+  startup.
 submitter: gk-ghub
 submission: https://github.com/gk-ghub/grzegorz-saveto
