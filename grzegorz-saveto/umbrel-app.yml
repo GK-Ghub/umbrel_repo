@@ -4,7 +4,7 @@ name: SaveTo
 tagline: Resumable download manager with parallel streams
 icon: https://raw.githubusercontent.com/GK-Ghub/umbrel_repo/master/grzegorz-saveto/icon.svg
 category: files
-version: "1.0.7"
+version: "1.0.8"
 port: 4070
 description: >-
   A standalone, resumable download manager. Downloads files with support for
@@ -17,10 +17,8 @@ repo: https://github.com/gk-ghub/grzegorz-saveto
 support: https://github.com/gk-ghub/grzegorz-saveto/issues
 gallery: []
 releaseNotes: >-
-  Fixed settings not applying (the settings form was being reset every second by
-  the UI refresh, so turning off download hours had no effect). Added a
-  "Remove all from list (keep files)" button above the finished list and a
-  detailed activity log (saveto.log + Logs tab) covering requests, responses,
-  schedule changes, transfer rates and errors.
+  Settings now apply immediately on change (the previous Apply-step made
+  "download hours" easy to miss). "Resume all" now also starts queued
+  downloads. Added a Playwright end-to-end test suite covering all actions.
 submitter: gk-ghub
 submission: https://github.com/gk-ghub/grzegorz-saveto
