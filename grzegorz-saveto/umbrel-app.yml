@@ -4,7 +4,7 @@ name: SaveTo
 tagline: Resumable download manager with parallel streams
 icon: https://raw.githubusercontent.com/GK-Ghub/umbrel_repo/master/grzegorz-saveto/icon.svg
 category: files
-version: "1.0.8"
+version: "1.0.9"
 port: 4070
 description: >-
   A standalone, resumable download manager. Downloads files with support for
@@ -17,8 +17,8 @@ repo: https://github.com/gk-ghub/grzegorz-saveto
 support: https://github.com/gk-ghub/grzegorz-saveto/issues
 gallery: []
 releaseNotes: >-
-  Settings now apply immediately on change (the previous Apply-step made
-  "download hours" easy to miss). "Resume all" now also starts queued
-  downloads. Added a Playwright end-to-end test suite covering all actions.
+  Fixed mimic playback: downloads were not being throttled because file-writer
+  backpressure was resuming the stream early and canceling the throttle. Mimic
+  settings now also apply to already-queued tasks.
 submitter: gk-ghub
 submission: https://github.com/gk-ghub/grzegorz-saveto
