@@ -4,7 +4,7 @@ name: SaveTo
 tagline: Resumable download manager with parallel streams
 icon: https://raw.githubusercontent.com/GK-Ghub/umbrel_repo/master/grzegorz-saveto/icon.svg
 category: files
-version: "1.0.9"
+version: "1.1.0"
 port: 4070
 description: >-
   A standalone, resumable download manager. Downloads files with support for
@@ -17,8 +17,10 @@ repo: https://github.com/gk-ghub/grzegorz-saveto
 support: https://github.com/gk-ghub/grzegorz-saveto/issues
 gallery: []
 releaseNotes: >-
-  Fixed mimic playback: downloads were not being throttled because file-writer
-  backpressure was resuming the stream early and canceling the throttle. Mimic
-  settings now also apply to already-queued tasks.
+  Added media classification: finished downloads are now sorted into
+  done/Movies, done/Kids and done/Shows (series grouped by show and season).
+  Each download has a "Save to" dropdown (AI decide by default). Added LLM
+  settings (DeepSeek / OpenAI-compatible) with a connection test, and existing
+  finished files are sorted on startup.
 submitter: gk-ghub
 submission: https://github.com/gk-ghub/grzegorz-saveto
