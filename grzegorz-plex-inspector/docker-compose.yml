@@ -7,20 +7,20 @@ services:
       APP_PORT: 8790
 
   server:
-    image: ghcr.io/gk-ghub/grzegorz-plex-inspector:1.1.2
+    image: ghcr.io/gk-ghub/grzegorz-plex-inspector:1.1.3
     restart: on-failure
     stop_grace_period: 1m
     volumes:
       - ${APP_DATA_DIR}/data:/data
       - /home/umbrel/umbrel/app-data/grzegorz-saveto/data/downloads/done:/umbrel:rw
-      - nas_movies:/media/Movies:ro
-      - nas_tvshows:/media/TVShows:ro
-      - nas_movies_down:/media/Movies_down:ro
-      - nas_kids:/media/kids:ro
-      - nas_movies2:/media/movies2:ro
-      - nas_kids_downloaded:/media/Kids_downloaded:ro
-      - nas_movies_downloaded:/media/Movies_downloaded:ro
-      - nas_tvshows2:/media/tvshows2:ro
+      - nas_movies:/media/Movies:rw
+      - nas_tvshows:/media/TVShows:rw
+      - nas_movies_down:/media/Movies_down:rw
+      - nas_kids:/media/kids:rw
+      - nas_movies2:/media/movies2:rw
+      - nas_kids_downloaded:/media/Kids_downloaded:rw
+      - nas_movies_downloaded:/media/Movies_downloaded:rw
+      - nas_tvshows2:/media/tvshows2:rw
     environment:
       - PORT=8790
       - DATA_DIR=/data
