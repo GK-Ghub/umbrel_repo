@@ -1,0 +1,35 @@
+manifestVersion: 1
+id: grzegorz-plex-inspector
+name: Plex Inspector
+tagline: Analyze your Plex library — resolutions, bitrates, languages and missing files
+icon: https://raw.githubusercontent.com/GK-Ghub/umbrel_repo/master/grzegorz-plex-inspector/icon.svg
+category: media
+version: "1.0.0"
+port: 8790
+description: >-
+  Reads your Plex library and shows every movie and episode with its source
+  file(s), resolution (4K/1080p/...), bitrate, size, container, codecs,
+  audio languages and whether the file still exists on disk.
+
+  Movies, shows and collections are grouped, sortable and filterable, so you
+  can answer at a glance:
+
+  - Do I already have this movie on Plex?
+  - Is my downloaded file a better resolution than what I have?
+  - Which files are low-bitrate / would need transcoding?
+  - Which Plex entries are "ghosts" — still listed but missing from the drive?
+
+  Configure your Plex URL and token in the Settings tab. Map Plex file paths
+  to paths visible inside the container (default: /umbrel) to enable the
+  file-existence check.
+developer: Grzegorz
+website: https://github.com/GK-Ghub/umbrel_repo
+dependencies: []
+repo: https://github.com/GK-Ghub/umbrel_repo
+support: https://github.com/GK-Ghub/umbrel_repo/issues
+gallery: []
+releaseNotes: >-
+  Initial release. Lists Plex movies/shows/collections with per-file resolution,
+  bitrate, size, languages, codecs and file-existence status.
+submitter: gk-ghub
+submission: https://github.com/GK-Ghub/umbrel_repo

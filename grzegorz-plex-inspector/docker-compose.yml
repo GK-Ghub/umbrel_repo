@@ -1,0 +1,18 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: grzegorz-plex-inspector_server_1
+      APP_PORT: 8790
+
+  server:
+    image: ghcr.io/gk-ghub/grzegorz-plex-inspector:1.0.0
+    restart: on-failure
+    stop_grace_period: 1m
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+      - /umbrel:/umbrel:ro
+    environment:
+      - PORT=8790
+      - DATA_DIR=/data
