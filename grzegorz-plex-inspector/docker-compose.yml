@@ -7,12 +7,12 @@ services:
       APP_PORT: 8790
 
   server:
-    image: ghcr.io/gk-ghub/grzegorz-plex-inspector:1.1.1
+    image: ghcr.io/gk-ghub/grzegorz-plex-inspector:1.1.2
     restart: on-failure
     stop_grace_period: 1m
     volumes:
       - ${APP_DATA_DIR}/data:/data
-      - /home/umbrel/umbrel/app-data/grzegorz-saveto/data/downloads/done:/umbrel:ro
+      - /home/umbrel/umbrel/app-data/grzegorz-saveto/data/downloads/done:/umbrel:rw
       - nas_movies:/media/Movies:ro
       - nas_tvshows:/media/TVShows:ro
       - nas_movies_down:/media/Movies_down:ro
