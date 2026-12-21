@@ -4,7 +4,7 @@ name: SaveTo
 tagline: Resumable download manager with parallel streams
 icon: https://raw.githubusercontent.com/GK-Ghub/umbrel_repo/master/grzegorz-saveto/icon.svg
 category: files
-version: "1.2.2"
+version: "1.3.0"
 port: 4070
 description: >-
   A standalone, resumable download manager. Downloads files with support for
@@ -17,7 +17,8 @@ repo: https://github.com/gk-ghub/grzegorz-saveto
 support: https://github.com/gk-ghub/grzegorz-saveto/issues
 gallery: []
 releaseNotes: >-
-  Redesigned the Settings tab into grouped cards (Download, Mimic playback,
-  Download hours, AI classification) with labeled fields.
+  Added optional Plex rescan: configure your Plex URL + token and SaveTo will
+  trigger a library scan automatically whenever a download is moved into a
+  done/ folder.
 submitter: gk-ghub
 submission: https://github.com/gk-ghub/grzegorz-saveto
