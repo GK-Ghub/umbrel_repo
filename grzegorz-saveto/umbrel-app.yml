@@ -4,7 +4,7 @@ name: SaveTo
 tagline: Resumable download manager with parallel streams
 icon: https://raw.githubusercontent.com/GK-Ghub/umbrel_repo/master/grzegorz-saveto/icon.svg
 category: files
-version: "1.2.0"
+version: "1.2.1"
 port: 4070
 description: >-
   A standalone, resumable download manager. Downloads files with support for
@@ -17,9 +17,7 @@ repo: https://github.com/gk-ghub/grzegorz-saveto
 support: https://github.com/gk-ghub/grzegorz-saveto/issues
 gallery: []
 releaseNotes: >-
-  Moved all settings into a dedicated Settings tab. The LLM model is now a
-  dropdown that is populated from the provider once a key is entered.
-  Movies/Kids/Shows folders are always created, and finished files are sorted
-  (using the LLM when configured, otherwise a season/episode heuristic).
+  Also sorts orphan files left in downloads/done (e.g. after clearing the
+  finished list) into Movies/Kids/Shows on startup.
 submitter: gk-ghub
 submission: https://github.com/gk-ghub/grzegorz-saveto
