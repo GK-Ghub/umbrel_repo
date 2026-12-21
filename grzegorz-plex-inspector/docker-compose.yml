@@ -7,12 +7,70 @@ services:
       APP_PORT: 8790
 
   server:
-    image: ghcr.io/gk-ghub/grzegorz-plex-inspector:1.0.0
+    image: ghcr.io/gk-ghub/grzegorz-plex-inspector:1.0.1
     restart: on-failure
     stop_grace_period: 1m
     volumes:
       - ${APP_DATA_DIR}/data:/data
-      - /umbrel:/umbrel:ro
+      - /umbrel/app-data/grzegorz-saveto/data/downloads/done:/umbrel:ro
+      - nas_movies:/media/Movies:ro
+      - nas_tvshows:/media/TVShows:ro
+      - nas_movies_down:/media/Movies_down:ro
+      - nas_kids:/media/kids:ro
+      - nas_movies2:/media/movies2:ro
+      - nas_kids_downloaded:/media/Kids_downloaded:ro
+      - nas_movies_downloaded:/media/Movies_downloaded:ro
+      - nas_tvshows2:/media/tvshows2:ro
     environment:
       - PORT=8790
       - DATA_DIR=/data
+
+volumes:
+  nas_movies:
+    driver: local
+    driver_opts:
+      type: cifs
+      o: guest,uid=1000,gid=1000,iocharset=utf8,vers=3.1.1
+      device: //192.168.1.163/Main/Movies
+  nas_tvshows:
+    driver: local
+    driver_opts:
+      type: cifs
+      o: guest,uid=1000,gid=1000,iocharset=utf8,vers=3.1.1
+      device: //192.168.1.163/Main/TV Shows
+  nas_movies_down:
+    driver: local
+    driver_opts:
+      type: cifs
+      o: guest,uid=1000,gid=1000,iocharset=utf8,vers=3.1.1
+      device: //192.168.1.163/Main/Movies_download
+  nas_kids:
+    driver: local
+    driver_opts:
+      type: cifs
+      o: guest,uid=1000,gid=1000,iocharset=utf8,vers=3.1.1
+      device: //192.168.1.163/Main/Kids
+  nas_movies2:
+    driver: local
+    driver_opts:
+      type: cifs
+      o: guest,uid=1000,gid=1000,iocharset=utf8,vers=3.1.1
+      device: //192.168.1.163/Data/Movies
+  nas_kids_downloaded:
+    driver: local
+    driver_opts:
+      type: cifs
+      o: guest,uid=1000,gid=1000,iocharset=utf8,vers=3.1.1
+      device: //192.168.1.163/RAID/Kids_downloaded
+  nas_movies_downloaded:
+    driver: local
+    driver_opts:
+      type: cifs
+      o: guest,uid=1000,gid=1000,iocharset=utf8,vers=3.1.1
+      device: //192.168.1.163/RAID/Movies_download
+  nas_tvshows2:
+    driver: local
+    driver_opts:
+      type: cifs
+      o: guest,uid=1000,gid=1000,iocharset=utf8,vers=3.1.1
+      device: //192.168.1.163/Nowy/tvshows
